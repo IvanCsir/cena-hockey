@@ -905,6 +905,7 @@ a { color: inherit; }
   letter-spacing: .08em;
   opacity: .7;
 }
+.footer .footer__credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .logos--small { margin-bottom: 1.25rem; opacity: .85; }
 .logos--small img { height: 48px; }
 
