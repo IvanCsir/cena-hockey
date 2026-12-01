@@ -11,7 +11,7 @@ const CONFIG = {
 
   // Pago en 2 cuotas (cada cuota es la mitad del precio)
   cuotas: {
-    primera: "30 de noviembre",
+    primera: "5 de diciembre",
     segunda: "10 de diciembre",
   },
 
