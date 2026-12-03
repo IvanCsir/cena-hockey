@@ -242,7 +242,7 @@ function responder(obj) {
  * ═══════════════════════════════════════════════════════════════════════════════════ */
 
 // Tienen que coincidir con CONFIG.precios en js/main.js
-const PRECIOS = { '7ma': 35000, '8va': 35000, '9na': 35000, '10ma': 35000, '6ta': 70000, '5ta': 70000, 'PS': 70000 };
+const PRECIOS = { '7ma': 35000, '8va': 35000, '9na': 35000, '10ma': 35000, '6ta': 35000, '5ta': 70000, 'PS': 70000 };
 const URL_PUERTA = 'https://ivancsir.github.io/cena-hockey/puerta/';
 
 function crearClavePuerta() {

@@ -723,7 +723,7 @@
     }
 
     function datosDemo() {
-      const PRECIO = { "7ma": 35000, "8va": 35000, "9na": 35000, "10ma": 35000, "6ta": 70000, "5ta": 70000, PS: 70000 };
+      const PRECIO = { "7ma": 35000, "8va": 35000, "9na": 35000, "10ma": 35000, "6ta": 35000, "5ta": 70000, PS: 70000 };
       const g = (id, nombre, quienes, tel, entradas, estado, falta, extra) => {
         const esperado = Object.keys(entradas).reduce((a, c) => a + PRECIO[c] * entradas[c], 0);
         const cuota = (pago, monto, verificado) => ({ fila: id, pago, monto, verificado, chequeo: verificado ? `✅ Leído: ${pesos(monto)} al CVU de Delfina` : "", link: "" });
@@ -740,7 +740,7 @@
         grupos: [
           g(2, "Martín González", "Martín (PS), Sofía y Juan González (8va)", "1234", { "8va": 2, PS: 1 }, "ok", 0, { filas: [2, 9] }),
           g(3, "Laura Gómez", "Valentina Pérez (9na)", "8812", { "9na": 1 }, "ok", 0),
-          g(4, "Lucía González", "", "4410", { "6ta": 1 }, "falta", 35000, { telefono: "0261 15 444-1000" }),
+          g(4, "Lucía González", "", "4410", { "5ta": 1 }, "falta", 35000, { telefono: "0261 15 444-1000" }),
           g(5, "Carolina Díaz", "Carolina y Pablo Díaz (PS)", "7720", { PS: 2 }, "sinverificar", 0),
           g(6, "Tomás Fernández", "", "3011", { "5ta": 1 }, "ok", 0, { ingresaron: 1 }),
           g(7, "Juan Pérez", "", "5590", { PS: 1 }, "revisar", 35000, { nota: "Puede que su 2ª cuota sea la fila 11 de Inscriptos." }),

@@ -19,8 +19,8 @@ const CONFIG = {
 
   // Precio por categoría. "categorias" arma el menú del formulario.
   precios: [
-    { nombre: "7ma, 8va, 9na y 10ma", valor: 35000, categorias: ["7ma", "8va", "9na", "10ma"] },
-    { nombre: "6ta, 5ta y PS", valor: 70000, categorias: ["6ta", "5ta", "PS"] },
+    { nombre: "6ta, 7ma, 8va, 9na y 10ma", valor: 35000, categorias: ["6ta", "7ma", "8va", "9na", "10ma"] },
+    { nombre: "5ta y PS", valor: 70000, categorias: ["5ta", "PS"] },
   ],
 
   // Aclaraciones que aparecen debajo del nombre de la categoría
@@ -124,7 +124,7 @@ setText("[data-titular]", CONFIG.pago.titular);
   });
 })();
 
-// Pestañas del menú (6ta, 5ta y PS / 7ma a 10ma)
+// Pestañas del menú (5ta y PS / 6ta a 10ma)
 (function tabsMenu() {
   const tabs = [...document.querySelectorAll('.tabs [role="tab"]')];
   if (!tabs.length) return;
@@ -143,7 +143,7 @@ setText("[data-titular]", CONFIG.pago.titular);
         panel.classList.add("is-entrando");
       }
     });
-    // Bloques que solo van con una pestaña (ej: la barra libre, solo para 6ta, 5ta y PS)
+    // Bloques que solo van con una pestaña (ej: la barra libre, solo para 5ta y PS)
     document.querySelectorAll("[data-solo-tab]").forEach((el) => {
       el.hidden = el.dataset.soloTab !== tab.getAttribute("aria-controls");
     });
