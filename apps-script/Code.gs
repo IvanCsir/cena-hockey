@@ -32,7 +32,8 @@ const CARPETA = 'Comprobantes Cena Hockey';
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB por comprobante
 
 // Tienen que coincidir con las categorías de CONFIG.precios en js/main.js
-const CATEGORIAS = ['7ma', '8va', '9na', '10ma', '6ta', '5ta', 'PS'];
+// Si se agrega una categoría, la columna se crea sola en la planilla (al lado de las otras).
+const CATEGORIAS = ['7ma', '8va', '9na', '10ma', '6ta', '5ta', 'PS', 'Baile'];
 
 // Una columna por categoría con la cantidad de entradas, así se pueden sumar fácil.
 const COLUMNAS = [
@@ -41,10 +42,9 @@ const COLUMNAS = [
   'Total entradas', 'Monto', 'Titular de la cuenta', 'Comprobante', 'Miniatura',
   'Quiénes van', 'Comentarios', 'Pago verificado', 'Ingresaron', 'Chequeo comprobante',
 ];
+// Posición en una planilla nueva (la real puede tener las columnas en otro orden:
+// para escribir se busca cada columna por su encabezado, ver columnasDe)
 const col = (nombre) => COLUMNAS.indexOf(nombre) + 1;
-const COL_COMPROBANTE = col('Comprobante');
-const COL_MINIATURA = col('Miniatura');
-const COL_VERIFICADO = col('Pago verificado');
 const COL_MONTO = col('Monto');
 const ALTO_FILA_CON_MINIATURA = 110; // píxeles
 
@@ -118,23 +118,33 @@ function doPost(e) {
       comentarios = '[2ª cuota de: ' + detalle + ']' + (comentarios ? ' ' + comentarios : '');
     }
 
-    hoja.appendRow([
-      new Date(),
-      seguro(d.nombre),
-      seguro(d.telefono || ''),
-      pago,
-      ...entradas.map((n) => (esSegunda ? '' : n || '')),
-      esSegunda ? '' : totalEntradas,
-      Number(d.monto) || '',
-      seguro(d.titular),
-      '',
-      '',
-      seguro(d.asistentes || ''),
-      seguro(comentarios),
-      false,
-    ]);
+    // Cada dato va a la columna con ese encabezado, esté donde esté en la planilla
+    const valores = {
+      'Fecha': new Date(),
+      'Nombre y apellido': seguro(d.nombre),
+      'Teléfono': seguro(d.telefono || ''),
+      'Pago': pago,
+      'Total entradas': esSegunda ? '' : totalEntradas,
+      'Monto': Number(d.monto) || '',
+      'Titular de la cuenta': seguro(d.titular),
+      'Quiénes van': seguro(d.asistentes || ''),
+      'Comentarios': seguro(comentarios),
+      'Pago verificado': false,
+    };
+    CATEGORIAS.forEach((c, i) => { valores[c] = esSegunda ? '' : entradas[i] || ''; });
+    const cols = columnasDe(hoja);
+    const filaNueva = new Array(hoja.getLastColumn()).fill('');
+    Object.keys(valores).forEach((nombre) => {
+      const c = cols[nombre] || asegurarColumna(hoja, nombre);
+      while (filaNueva.length < c) filaNueva.push('');
+      filaNueva[c - 1] = valores[nombre];
+    });
+    hoja.appendRow(filaNueva);
 
     const fila = hoja.getLastRow();
+    const COL_COMPROBANTE = cols['Comprobante'] || asegurarColumna(hoja, 'Comprobante');
+    const COL_MINIATURA = cols['Miniatura'] || asegurarColumna(hoja, 'Miniatura');
+    const COL_VERIFICADO = cols['Pago verificado'] || asegurarColumna(hoja, 'Pago verificado');
     if (link) {
       hoja.getRange(fila, COL_COMPROBANTE).setRichTextValue(
         SpreadsheetApp.newRichTextValue().setText('Ver comprobante').setLinkUrl(link).build()
@@ -196,7 +206,17 @@ function obtenerHoja() {
     hoja.setColumnWidth(COL_MINIATURA, 130);
     hoja.getRange(1, 1, 1000, COLUMNAS.length).setVerticalAlignment('middle');
   }
+  // Categorías nuevas (por ej. "Baile") en una planilla que ya existía
+  CATEGORIAS.forEach((c) => asegurarColumna(hoja, c));
   return hoja;
+}
+
+// { encabezado: número de columna } según la fila 1 de la planilla
+function columnasDe(hoja) {
+  const enc = hoja.getRange(1, 1, 1, Math.max(1, hoja.getLastColumn())).getValues()[0].map(String);
+  const cols = {};
+  enc.forEach((n, i) => { if (n && !cols[n]) cols[n] = i + 1; });
+  return cols;
 }
 
 function obtenerCarpeta() {
@@ -242,7 +262,7 @@ function responder(obj) {
  * ═══════════════════════════════════════════════════════════════════════════════════ */
 
 // Tienen que coincidir con CONFIG.precios en js/main.js
-const PRECIOS = { '7ma': 35000, '8va': 35000, '9na': 35000, '10ma': 35000, '6ta': 35000, '5ta': 70000, 'PS': 70000 };
+const PRECIOS = { '7ma': 35000, '8va': 35000, '9na': 35000, '10ma': 35000, '6ta': 35000, '5ta': 70000, 'PS': 70000, 'Baile': 30000 };
 const URL_PUERTA = 'https://ivancsir.github.io/cena-hockey/puerta/';
 
 function crearClavePuerta() {
@@ -260,14 +280,23 @@ function claveOk(clave) {
 }
 
 // Columnas agregadas después ("Ingresaron", "Chequeo comprobante"): si la planilla es
-// anterior, se agregan al final.
+// anterior, se agregan al final. Una categoría nueva va justo antes de "Total entradas".
 function asegurarColumna(hoja, nombre) {
-  const enc = hoja.getRange(1, 1, 1, hoja.getLastColumn()).getValues()[0].map(String);
+  const enc = hoja.getRange(1, 1, 1, Math.max(1, hoja.getLastColumn())).getValues()[0].map(String);
   const i = enc.indexOf(nombre);
   if (i >= 0) return i + 1;
-  const c = hoja.getLastColumn() + 1;
+  const iTotal = enc.indexOf('Total entradas');
+  const esCategoria = CATEGORIAS.indexOf(nombre) >= 0;
+  let c = hoja.getLastColumn() + 1;
+  if (esCategoria && iTotal >= 0) {
+    c = iTotal + 1;
+    hoja.insertColumnBefore(c);
+  }
   hoja.getRange(1, c).setValue(nombre).setFontWeight('bold').setBackground('#0a1a6e').setFontColor('#ffffff');
-  if (nombre === 'Ingresaron') hoja.getRange(1, c, hoja.getMaxRows(), 1).setHorizontalAlignment('center');
+  if (esCategoria) {
+    hoja.setColumnWidth(c, 48);
+    hoja.getRange(1, c, hoja.getMaxRows(), 1).setHorizontalAlignment('center');
+  } else if (nombre === 'Ingresaron') hoja.getRange(1, c, hoja.getMaxRows(), 1).setHorizontalAlignment('center');
   else hoja.setColumnWidth(c, 300);
   return c;
 }

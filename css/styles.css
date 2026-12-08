@@ -586,6 +586,14 @@ a { color: inherit; }
   font-weight: 600;
   color: var(--heading);
 }
+.includes:has(+ .includes__baile) { margin-bottom: .9rem; }
+.includes__baile {
+  max-width: 300px;
+  margin: 0 auto 1.9rem;
+  text-align: center;
+  font-size: .82rem;
+  color: var(--muted, inherit);
+}
 .includes svg { width: 24px; height: 24px; fill: none; stroke: var(--secondary); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Pago con alias */

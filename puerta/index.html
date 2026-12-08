@@ -723,7 +723,7 @@
     }
 
     function datosDemo() {
-      const PRECIO = { "7ma": 35000, "8va": 35000, "9na": 35000, "10ma": 35000, "6ta": 35000, "5ta": 70000, PS: 70000 };
+      const PRECIO = { "7ma": 35000, "8va": 35000, "9na": 35000, "10ma": 35000, "6ta": 35000, "5ta": 70000, PS: 70000, Baile: 30000 };
       const g = (id, nombre, quienes, tel, entradas, estado, falta, extra) => {
         const esperado = Object.keys(entradas).reduce((a, c) => a + PRECIO[c] * entradas[c], 0);
         const cuota = (pago, monto, verificado) => ({ fila: id, pago, monto, verificado, chequeo: verificado ? `✅ Leído: ${pesos(monto)} al CVU de Delfina` : "", link: "" });

@@ -18,14 +18,17 @@ const CONFIG = {
   lugar: "Restaurante Club Mendoza de Regatas, Av. Las Palmeras, Mendoza",
 
   // Precio por categoría. "categorias" arma el menú del formulario.
+  // sinCuotas: se paga solo en un pago (no se puede elegir 1ª/2ª cuota).
   precios: [
     { nombre: "6ta, 7ma, 8va, 9na y 10ma", valor: 35000, categorias: ["6ta", "7ma", "8va", "9na", "10ma"] },
     { nombre: "5ta y PS", valor: 70000, categorias: ["5ta", "PS"] },
+    { nombre: "Solo baile", valor: 30000, categorias: ["Baile"], sinCuotas: true },
   ],
 
   // Aclaraciones que aparecen debajo del nombre de la categoría
   notasCategoria: {
     PS: "Mamis y papis también van como PS",
+    Baile: "Sin cena · entrada desde las 23.30 hs",
   },
 
   // URL de la aplicación web de Google Apps Script (ver apps-script/Code.gs).
@@ -162,7 +165,7 @@ setText("[data-titular]", CONFIG.pago.titular);
 // Precios
 const pricesEl = document.querySelector("[data-prices]");
 if (pricesEl) {
-  CONFIG.precios.forEach(({ nombre, valor, categorias }) => {
+  CONFIG.precios.forEach(({ nombre, valor, categorias, sinCuotas }) => {
     const li = document.createElement("li");
     li.innerHTML = '<span></span><div class="prices__val"><strong></strong><small></small></div>';
     li.querySelector("span").textContent = nombre;
@@ -175,7 +178,7 @@ if (pricesEl) {
       li.querySelector("span").appendChild(small);
     });
     li.querySelector(".prices__val strong").textContent = formatoPesos(valor);
-    li.querySelector(".prices__val small").textContent = "o 2 cuotas de " + formatoPesos(valor / 2);
+    li.querySelector(".prices__val small").textContent = sinCuotas ? "en un solo pago" : "o 2 cuotas de " + formatoPesos(valor / 2);
     pricesEl.appendChild(li);
   });
 }
@@ -578,6 +581,7 @@ const festejarGol = (function () {
 
   // Selector de entradas: un contador por categoría, agrupado por precio (desde CONFIG.precios)
   const precioPorCategoria = {};
+  const sinCuotas = new Set(); // categorías que se pagan en un solo pago (Baile)
   const cantidades = {};
   const filas = {};
 
@@ -586,10 +590,11 @@ const festejarGol = (function () {
     grupo.className = "grupo";
     grupo.innerHTML = '<p class="grupo__precio"><span></span><small></small></p>';
     grupo.querySelector("span").textContent = `${formatoPesos(p.valor)} c/u`;
-    grupo.querySelector("small").textContent = `o 2 cuotas de ${formatoPesos(p.valor / 2)}`;
+    grupo.querySelector("small").textContent = p.sinCuotas ? "en un solo pago" : `o 2 cuotas de ${formatoPesos(p.valor / 2)}`;
 
     p.categorias.forEach((c) => {
       precioPorCategoria[c] = p.valor;
+      if (p.sinCuotas) sinCuotas.add(c);
       cantidades[c] = 0;
       const fila = document.createElement("div");
       fila.className = "cat";
@@ -627,7 +632,22 @@ const festejarGol = (function () {
     cantidades[c] = Math.min(MAX_POR_CATEGORIA, Math.max(0, cantidades[c] + delta));
     pintarFila(c);
     entradasEl.classList.remove("is-invalid");
+    ajustarCuotas();
     actualizarTotal();
+  }
+  // Con entradas que no admiten cuotas (Baile) solo se puede pagar el total
+  const avisoSinCuotas = form.querySelector("[data-aviso-sin-cuotas]");
+  function ajustarCuotas() {
+    const bloquear = [...sinCuotas].some((c) => cantidades[c] > 0);
+    form.querySelectorAll('input[name="pago"]').forEach((r) => {
+      if (r.value === "Total") return;
+      r.disabled = bloquear;
+      if (bloquear && r.checked) {
+        form.querySelector('input[name="pago"][value="Total"]').checked = true;
+        alCambiarPago();
+      }
+    });
+    avisoSinCuotas.hidden = !bloquear;
   }
   function resetCantidades() {
     Object.keys(cantidades).forEach((c) => { cantidades[c] = 0; pintarFila(c); });
@@ -835,6 +855,7 @@ const festejarGol = (function () {
   document.querySelector("[data-form-otra]").addEventListener("click", () => {
     form.reset();
     resetCantidades();
+    ajustarCuotas();
     fileInput.dispatchEvent(new Event("change"));
     alCambiarPago();
     ok.hidden = true;
