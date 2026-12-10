@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Flyer · Fiesta de Fin de Año · Todas las disciplinas</title>
+<!--
+  Flyer para invitar a las otras disciplinas al baile de la fiesta (desde las 23.30).
+  Reglas del club para compartirlo: sin signo pesos, sin "costo"/"valor"/"venta" ni nada que dé a
+  entender que se vende algo; tiene que decir "evento a beneficio de la rama de hockey" y llevar
+  el logo de Comunidad (img/logo-comunidad.png).
+  Misma estética que la portada y el video (fondo azul, bola de línea, título rojo).
+  Historia: flyer-disciplinas.html (1080x1920) · Post: flyer-disciplinas.html?formato=post (1080x1350)
+  PNG: node flyer/exportar-flyer.mjs  → flyer-disciplinas-historia.png y flyer-disciplinas-post.png
+  Historia: el texto va entre y≈400 y y≈1600 para que no lo tapen la barra del perfil ni la caja
+  de respuesta de Instagram; abajo queda libre el lugar para el sticker con el link.
+
+  Sistema: dos familias (Oranienbaum para el título, Montserrat para todo lo demás),
+  tres colores (blanco, rojo, celeste), filetes de 2px, espacios en múltiplos de 8.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Oranienbaum&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #14478b;
+    --rojo: #d23a48;
+    --celeste: #a9c4ef;
+    --tenue: rgba(255, 255, 255, .72);
+    --W: 1080px;
+    --H: 1920px;
+    --foco: 190px; /* centro de la bola, de donde salen los haces */
+  }
+  .post { --H: 1350px; --foco: 120px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: var(--W); height: var(--H); overflow: hidden; background: var(--azul); }
+
+  .flyer {
+    position: relative; width: var(--W); height: var(--H); overflow: hidden;
+    color: #fff; font-family: "Montserrat", sans-serif; text-align: center;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(50% 26% at 50% 12%, rgba(169, 196, 239, .18), transparent 70%),
+      radial-gradient(130% 75% at 50% 45%, transparent 60%, rgba(5, 22, 60, .45) 100%),
+      linear-gradient(180deg, #19509c 0%, var(--azul) 50%, #113f7d 100%);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 404px 80px 0;
+  }
+  .flyer > :is(.encabezado, h1, .benef, .baile, .fecha, .pie) { position: relative; z-index: 2; }
+
+  /* ---- ambiente ---- */
+  .rayos {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: repeating-conic-gradient(from -3deg at 50% var(--foco),
+      rgba(255, 255, 255, .04) 0deg 3deg, transparent 3deg 15deg);
+    -webkit-mask-image: radial-gradient(circle at 50% var(--foco), #000 0, rgba(0,0,0,.5) 360px, transparent 900px);
+            mask-image: radial-gradient(circle at 50% var(--foco), #000 0, rgba(0,0,0,.5) 360px, transparent 900px);
+  }
+  .bola { position: absolute; z-index: 1; top: 0; left: 50%; width: 320px; transform: translateX(-52%); opacity: .9; }
+
+  .logos { position: absolute; z-index: 2; top: 140px; left: 52px; right: 44px; display: flex; justify-content: space-between; align-items: center; }
+  .logos img { height: 160px; width: auto; }
+  /* logo de Comunidad en versión clara (para fondo oscuro) */
+  .logos .comunidad { height: 230px; width: 230px; }
+
+  /* ---- encabezado ---- */
+  /* el club firma chico; el mensaje clave ("invita a las disciplinas") va grande */
+  .encabezado { display: grid; justify-items: center; gap: 18px; text-transform: uppercase; line-height: 1; }
+  .encabezado .club { font-size: 24px; font-weight: 600; letter-spacing: .34em; padding-left: .34em; color: var(--celeste); }
+  .encabezado .invita { font-size: 50px; font-weight: 800; letter-spacing: .06em; padding-left: .06em; }
+
+  /* ---- título ---- */
+  h1 {
+    margin-top: 32px;
+    font-family: "Oranienbaum", serif; font-weight: 400;
+    font-size: 184px; line-height: .9; letter-spacing: -.005em;
+    color: var(--rojo);
+    -webkit-text-stroke: 4px var(--rojo);
+    text-shadow: 0 8px 32px rgba(5, 22, 60, .35);
+  }
+
+  /* ---- leyenda obligatoria del club ---- */
+  .benef { margin-top: 36px; font-size: 24px; font-weight: 600; letter-spacing: .2em; padding-left: .2em; text-transform: uppercase; color: var(--celeste); }
+
+  /* ---- el baile y lo que incluye (en lugar del precio) ---- */
+  .baile { margin-top: 56px; display: grid; justify-items: center; text-transform: uppercase; }
+  .baile .label { font-size: 24px; font-weight: 600; letter-spacing: .34em; padding-left: .34em; color: var(--celeste); }
+  /* el valor va como "30.000 bochas": el club no permite el signo pesos ni la palabra "entrada" */
+  .baile .destacado { margin-top: 16px; display: grid; justify-items: center; font-size: 136px; font-weight: 800; line-height: .9; letter-spacing: -.03em; text-transform: none; }
+  .baile .destacado small { margin-top: .12em; font-size: .4em; font-weight: 700; line-height: 1; letter-spacing: .02em; color: var(--celeste); }
+  .baile .incluye { margin-top: 28px; display: flex; align-items: center; gap: 28px; font-size: 30px; font-weight: 700; letter-spacing: .2em; }
+  .baile .incluye span:not(.sep) { padding-left: .2em; }
+  .baile .incluye .sep { width: 10px; height: 10px; background: var(--rojo); transform: rotate(45deg); }
+
+  /* ---- fecha y lugar ---- */
+  .fecha { margin-top: 48px; width: 920px; border-top: 2px solid var(--rojo); border-bottom: 2px solid var(--rojo); }
+  .fecha .fila { display: flex; align-items: center; justify-content: center; padding: 30px 0; }
+  .fecha .dia { display: flex; align-items: center; gap: 12px; padding-right: 40px; border-right: 2px solid var(--rojo); }
+  .fecha .num { font-size: 132px; font-weight: 700; line-height: .8; letter-spacing: -.05em; }
+  .fecha .mes { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 34px; font-weight: 600; letter-spacing: .14em; }
+  .fecha .datos { text-align: left; padding-left: 40px; display: grid; gap: 10px; }
+  .fecha .hora { font-size: 38px; font-weight: 700; }
+  .fecha .hora b { font-weight: 700; color: var(--celeste); }
+  .fecha .lugar { font-size: 32px; font-weight: 600; }
+  .fecha .dir { font-size: 26px; font-weight: 500; color: var(--tenue); line-height: 1.35; }
+  .fecha .dir .sep { display: none; }
+
+  /* ---- pie ---- */
+  /* CTA: la única acción. En la historia la flecha baja al sticker de link. */
+  .pie { margin-top: 56px; display: grid; justify-items: center; }
+  .pie .cta { font-size: 38px; font-weight: 800; line-height: 1.15; }
+  .pie .cta em { font-style: normal; color: var(--celeste); }
+  .pie .sub { margin-top: 12px; font-size: 24px; font-weight: 600; letter-spacing: .16em; padding-left: .16em; text-transform: uppercase; color: var(--celeste); }
+  .pie .flecha { margin-top: 20px; color: var(--rojo); }
+  .pie .b { margin-top: 20px; font-size: 18px; font-weight: 500; color: rgba(255, 255, 255, .5); white-space: nowrap; letter-spacing: .01em; }
+  /* historia: la letra chica sube para que debajo de la flecha quede libre el sticker */
+  html:not(.post) .pie { margin-top: 28px; }
+  html:not(.post) .pie .b { order: -1; margin: 0 0 40px; }
+  .solo-post { display: none; }
+  .post .solo-historia { display: none; }
+  .post .solo-post { display: inline; }
+
+  /* ---- Post (4:5) ---- */
+  .post .flyer { padding-top: 284px; }
+  .post .bola { width: 216px; }
+  .post .logos { top: 28px; left: 44px; right: 36px; }
+  .post .logos img { height: 136px; }
+  .post .logos .comunidad { height: 192px; width: 192px; }
+  .post .encabezado { gap: 14px; }
+  .post .encabezado .club { font-size: 19px; }
+  .post .encabezado .invita { font-size: 40px; }
+  .post h1 { margin-top: 28px; font-size: 146px; -webkit-text-stroke-width: 3px; }
+  .post .benef { margin-top: 26px; font-size: 19px; }
+  .post .baile { margin-top: 44px; }
+  .post .baile .label { font-size: 19px; }
+  .post .baile .destacado { margin-top: 12px; font-size: 104px; }
+  .post .baile .incluye { margin-top: 20px; font-size: 23px; gap: 22px; }
+  .post .baile .incluye .sep { width: 8px; height: 8px; }
+  .post .fecha { margin-top: 48px; width: 880px; }
+  .post .fecha .fila { padding: 24px 0; }
+  .post .fecha .num { font-size: 100px; }
+  .post .fecha .mes { font-size: 26px; }
+  .post .fecha .dia { padding-right: 32px; }
+  .post .fecha .datos { padding-left: 32px; gap: 8px; }
+  .post .fecha .hora { font-size: 30px; }
+  .post .fecha .lugar { font-size: 26px; }
+  .post .fecha .dir { font-size: 21px; }
+  .post .fecha .dir br { display: none; }
+  .post .fecha .dir .sep { display: inline; }
+  .post .pie { margin-top: 36px; }
+  .post .pie .cta { font-size: 28px; }
+  .post .pie .sub { margin-top: 10px; font-size: 18px; }
+  .post .pie .b { margin-top: 14px; font-size: 16px; }
+</style>
+</head>
+<body>
+<script>
+  if (new URLSearchParams(location.search).get("formato") === "post") document.documentElement.classList.add("post");
+</script>
+
+<div class="flyer">
+  <div class="rayos"></div>
+  <img class="bola" src="../video/img/bola.png" alt="">
+
+  <div class="logos">
+    <img src="../img/logo-andino.png" alt="Club Andino Mendoza">
+    <img class="comunidad" src="../img/logo-comunidad.png" alt="Comunidad Club Mendoza de Regatas">
+  </div>
+
+  <div class="encabezado">
+    <p class="club">Regatas Andino Hockey</p>
+    <p class="invita">invita a las disciplinas</p>
+  </div>
+
+  <h1>FIESTA DE<br>FIN DE AÑO</h1>
+  <p class="benef">Evento a beneficio de la rama de hockey</p>
+
+  <div class="baile">
+    <p class="label">Baile</p>
+    <p class="destacado">30.000 <small>bochas</small></p>
+    <p class="incluye"><span>Barra libre</span><span class="sep"></span><span>Pizzetas</span><span class="sep"></span><span>DJ</span></p>
+  </div>
+
+  <div class="fecha">
+    <div class="fila">
+      <div class="dia"><span class="num">12</span><span class="mes">DIC.</span></div>
+      <div class="datos">
+        <p class="hora">Sábado · <b>desde las 23:30</b></p>
+        <p class="lugar">Restaurante Regatas</p>
+        <p class="dir">Av. Las Palmeras S/N.<span class="sep"> · </span><br>Parque Gral. San Martín</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- una sola acción: en la historia apunta al sticker de link; en el post va el link escrito -->
+  <div class="pie">
+    <p class="cta">
+      <span class="solo-historia">Más info en el link</span>
+      <span class="solo-post">Más info en <em>ivancsir.github.io/cena-hockey</em></span>
+    </p>
+    <svg class="flecha solo-historia" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v30M8 22l12 12 12-12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <p class="b">Bebidas alcohólicas solo para mayores de 18 años</p>
+  </div>
+</div>
+</body>
+</html>
