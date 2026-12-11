@@ -433,6 +433,7 @@ function armarGrupos(filas) {
       esperado: esperado,
       cuotas: todas.map((r) => resumenCuota(r, esperado)),
       nota: notas.join(' '),
+      comentarios: comentariosDe(todas),
     };
   });
 
@@ -452,6 +453,7 @@ function armarGrupos(filas) {
       filas: [s.fila],
       esperado: 0,
       cuotas: [resumenCuota(s, esperadoDe(s.entradas))],
+      comentarios: comentariosDe([s]),
       nota: '2ª cuota sin unir a su 1ª cuota' +
         (x.dudosos.length ? ' (¿fila ' + x.dudosos.map((g) => g.f.fila).join(' o ') + '?)' : '') +
         '. Corregí el teléfono o el nombre en Inscriptos para que coincidan con la 1ª cuota.',
@@ -484,6 +486,17 @@ function marcarIngreso(d) {
     if (d.op) cache.put(op, '1', 21600);
   }
   return responder({ ok: true, id: fila.fila, ingresaron: actual });
+}
+
+// Comentarios que dejó la gente en el formulario (celíacos, vegetarianos…), sin la marca
+// interna "[2ª cuota de: …]" y sin repetir si los escribió en las dos cuotas
+function comentariosDe(filas) {
+  const vistos = [];
+  filas.forEach((r) => {
+    const t = String(r.comentarios || '').replace(/\[2ª cuota de: [^\]]*\]/g, '').replace(/^'/, '').trim();
+    if (t && vistos.indexOf(t) < 0) vistos.push(t);
+  });
+  return vistos.join(' · ');
 }
 
 function esperadoDe(entradas) {

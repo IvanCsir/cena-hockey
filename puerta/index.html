@@ -118,6 +118,28 @@
     .wsp { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 12px; background: #1fa855; color: #fff; font-weight: 700; font-size: .95rem; text-decoration: none; padding: 0 12px; text-align: center; }
     .is-completo .wsp { background: #fff; color: #157a3c; border: 1px solid #b9e3c8; }
 
+    /* Apartado Resumen */
+    .res { background: var(--panel); border-radius: var(--radio); padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(10, 26, 110, .06); }
+    .res h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--azul); }
+    .res__sub { margin: -6px 0 10px; font-size: .8rem; color: var(--suave); line-height: 1.4; }
+    .cats { width: 100%; border-collapse: collapse; font-size: .95rem; font-variant-numeric: tabular-nums; }
+    .cats td, .cats th { padding: 8px 4px; border-bottom: 1px solid var(--linea); text-align: right; }
+    .cats th { font-size: .75rem; color: var(--suave); font-weight: 600; }
+    .cats td:first-child, .cats th:first-child { text-align: left; font-weight: 700; }
+    .cats tfoot td { border-bottom: 0; font-weight: 800; color: var(--azul); }
+    .cats .pend { color: var(--suave); font-size: .82rem; }
+    .dietas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .dieta { border: 0; border-radius: 12px; background: #f4f6ff; padding: 10px 6px; text-align: center; color: var(--texto); }
+    .dieta strong { display: block; font-size: 1.5rem; color: var(--azul); }
+    .dieta span { font-size: .75rem; font-weight: 600; color: var(--suave); }
+    .dieta[aria-pressed="true"] { background: var(--azul); }
+    .dieta[aria-pressed="true"] strong, .dieta[aria-pressed="true"] span { color: #fff; }
+    .com { padding: 10px 0; border-top: 1px solid var(--linea); }
+    .com__top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .9rem; }
+    .com__top b { color: var(--azul); margin-right: 2px; }
+    .com p { margin: 5px 0 0; font-size: .9rem; line-height: 1.45; }
+    .com mark { background: #ffe9a8; color: inherit; border-radius: 3px; padding: 0 2px; }
+
     .demo { background: #ffd27a; color: #4a3500; text-align: center; font-size: .78rem; font-weight: 700; padding: 6px; }
   </style>
 </head>
@@ -138,6 +160,7 @@
     <nav class="tabs" data-tabs hidden>
       <button type="button" data-tab="ingreso" aria-pressed="true">Ingreso</button>
       <button type="button" data-tab="pagos" aria-pressed="false">Pagos<span class="tabs__n" data-pend-n hidden></span></button>
+      <button type="button" data-tab="resumen" aria-pressed="false">Resumen</button>
     </nav>
     <div class="buscar" data-buscar hidden>
       <input type="text" placeholder="Nombre, apellido o categoría" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar" data-q>
@@ -197,7 +220,9 @@
     let enviando = false;
     let aviso = "";
     let listaVieja = false;
-    let vista = guardado.leer("vista", "ingreso") === "pagos" ? "pagos" : "ingreso";
+    let vista = guardado.leer("vista", "ingreso");
+    if (["ingreso", "pagos", "resumen"].indexOf(vista) < 0) vista = "ingreso";
+    let filtroDieta = "";
     let filtroPagos = guardado.leer("filtroPagos", "sinverificar");
     if (["sinverificar", "falta", "revisar"].indexOf(filtroPagos) < 0) filtroPagos = "sinverificar";
 
@@ -583,6 +608,10 @@
       lista.sort((a, b) => norm(a.nombre).localeCompare(norm(b.nombre)));
 
       const el = $("[data-lista]");
+      if (vista === "resumen") {
+        el.innerHTML = resumen(lista, q);
+        return mostrarSync();
+      }
       if (vista === "pagos") {
         const nSin = datos.grupos.filter(pendientePago).length;
         const nFalta = datos.grupos.filter(faltaSegunda).length;
@@ -632,6 +661,70 @@
       mostrarSync();
     }
 
+    // ───────── Resumen: entradas por categoría y comentarios ─────────
+    // Mismo orden que CATEGORIAS en apps-script/Code.gs
+    const CATEGORIAS = ["7ma", "8va", "9na", "10ma", "6ta", "5ta", "PS", "Baile"];
+    const DIETAS = [
+      { id: "celiaco", txt: "Celíacos", re: /celiac|tacc|gluten/ },
+      { id: "vegetariano", txt: "Vegetarianos", re: /vegetarian/ },
+      { id: "vegano", txt: "Veganos", re: /vegan/ },
+    ];
+    const RESALTAR = /(cel[ií]ac[a-záéíóú/]*|sin t\.?a\.?c\.?c\.?|tacc|gluten|vegetarian[a-z/]*|vegan[a-z/]*)/gi;
+
+    function resumen(lista, q) {
+      const compras = datos.grupos.filter((g) => !g.suelta);
+      const filas = {};
+      compras.forEach((g) => Object.keys(g.entradas || {}).forEach((c) => {
+        filas[c] = filas[c] || { n: 0, pend: 0 };
+        filas[c].n += g.entradas[c];
+        if (g.estado === "falta" || g.estado === "revisar") filas[c].pend += g.entradas[c];
+      }));
+      const cats = CATEGORIAS.filter((c) => filas[c]).concat(Object.keys(filas).filter((c) => CATEGORIAS.indexOf(c) < 0));
+      const total = cats.reduce((a, c) => a + filas[c].n, 0);
+      const totalPend = cats.reduce((a, c) => a + filas[c].pend, 0);
+      const tabla = `
+        <section class="res">
+          <h2>Entradas vendidas</h2>
+          <table class="cats">
+            <thead><tr><th>Categoría</th><th>Entradas</th><th>Con pago pendiente</th></tr></thead>
+            <tbody>${cats.map((c) => `<tr><td>${esc(c)}</td><td>${filas[c].n}</td><td class="pend">${filas[c].pend || "–"}</td></tr>`).join("")}</tbody>
+            <tfoot><tr><td>Total</td><td>${total}</td><td class="pend">${totalPend || "–"}</td></tr></tfoot>
+          </table>
+        </section>`;
+
+      const sinDato = !datos.grupos.some((g) => "comentarios" in g);
+      const conCom = datos.grupos.filter((g) => g.comentarios);
+      const tipo = (g) => DIETAS.filter((d) => d.re.test(norm(g.comentarios))).map((d) => d.id);
+      const cajas = DIETAS.map((d) => {
+        const n = conCom.filter((g) => tipo(g).indexOf(d.id) >= 0).length;
+        return `<button type="button" class="dieta" data-dieta="${d.id}" aria-pressed="${filtroDieta === d.id}"><strong>${n}</strong><span>${d.txt}</span></button>`;
+      }).join("");
+      const ids = new Set(lista.map((g) => g.id));
+      const visibles = conCom
+        .filter((g) => ids.has(g.id) || q.every((p) => norm(g.comentarios).includes(p)))
+        .filter((g) => !filtroDieta || tipo(g).indexOf(filtroDieta) >= 0)
+        .sort((a, b) => norm(a.nombre).localeCompare(norm(b.nombre)));
+      const items = visibles.map((g) => {
+        const chips = Object.keys(g.entradas || {}).map((c) => `<span class="chip">${esc(c)} ×${g.entradas[c]}</span>`).join("");
+        return `
+          <div class="com">
+            <div class="com__top"><b>${esc(g.nombre)}</b>${chips}</div>
+            ${g.quienes ? `<p class="g__quienes"><b>Van:</b> ${esc(g.quienes)}</p>` : ""}
+            <p>${esc(g.comentarios).replace(RESALTAR, "<mark>$1</mark>")}</p>
+          </div>`;
+      }).join("");
+      const comentarios = `
+        <section class="res">
+          <h2>Comentarios (${conCom.length})</h2>
+          ${sinDato
+            ? `<p class="res__sub">La planilla todavía no manda los comentarios: falta publicar la nueva versión del Apps Script (Implementar → Administrar implementaciones → Nueva versión).</p>`
+            : `<p class="res__sub">Compras cuyo comentario lo menciona (un comentario puede hablar de más de una persona: leelo). Tocá un cuadro para filtrar.</p>
+               <div class="dietas">${cajas}</div>
+               ${items || `<p class="ayuda">${filtroDieta || q.length ? "No hay comentarios con ese filtro." : "Nadie dejó comentarios todavía."}</p>`}`}
+        </section>`;
+      return tabla + comentarios;
+    }
+
     function pedirClave(error) {
       clave = "";
       guardado.borrar("clave");
@@ -673,6 +766,11 @@
       if (filtro) {
         filtroPagos = filtro.dataset.filtro;
         guardado.escribir("filtroPagos", filtroPagos);
+        render();
+      }
+      const dieta = e.target.closest("[data-dieta]");
+      if (dieta) {
+        filtroDieta = filtroDieta === dieta.dataset.dieta ? "" : dieta.dataset.dieta;
         render();
       }
       const wsp = e.target.closest("[data-wsp]");
@@ -738,14 +836,14 @@
       return {
         actualizado: new Date().toISOString(),
         grupos: [
-          g(2, "Martín González", "Martín (PS), Sofía y Juan González (8va)", "1234", { "8va": 2, PS: 1 }, "ok", 0, { filas: [2, 9] }),
+          g(2, "Martín González", "Martín (PS), Sofía y Juan González (8va)", "1234", { "8va": 2, PS: 1 }, "ok", 0, { filas: [2, 9], comentarios: "Sofía es celíaca" }),
           g(3, "Laura Gómez", "Valentina Pérez (9na)", "8812", { "9na": 1 }, "ok", 0),
           g(4, "Lucía González", "", "4410", { "5ta": 1 }, "falta", 35000, { telefono: "0261 15 444-1000" }),
-          g(5, "Carolina Díaz", "Carolina y Pablo Díaz (PS)", "7720", { PS: 2 }, "sinverificar", 0),
+          g(5, "Carolina Díaz", "Carolina y Pablo Díaz (PS)", "7720", { PS: 2 }, "sinverificar", 0, { comentarios: "Los dos somos vegetarianos, y Pablo además sin TACC" }),
           g(6, "Tomás Fernández", "", "3011", { "5ta": 1 }, "ok", 0, { ingresaron: 1 }),
           g(7, "Juan Pérez", "", "5590", { PS: 1 }, "revisar", 35000, { nota: "Puede que su 2ª cuota sea la fila 11 de Inscriptos." }),
           g(9, "Sofía Romero", "", "", { "8va": 1 }, "falta", 17500, { telefono: "155" }),
-          g(8, "Ana Sosa", "Ana Sosa (PS), Mateo Sosa (10ma)", "", { "10ma": 1, PS: 1 }, "ok", 0),
+          g(8, "Ana Sosa", "Ana Sosa (PS), Mateo Sosa (10ma)", "", { "10ma": 1, PS: 1 }, "ok", 0, { comentarios: "Mateo es vegano. ¿Podemos sentarnos con la familia González?" }),
           g("s11", "Juan Perez García", "", "", { PS: 1 }, "revisar", 0, { suelta: true, total: 0, filas: [11], nota: "2ª cuota sin unir a su 1ª cuota (¿fila 7?). Corregí el teléfono o el nombre en Inscriptos para que coincidan con la 1ª cuota." }),
         ],
       };
