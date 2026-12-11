@@ -12,7 +12,7 @@ const CONFIG = {
   // Pago en 2 cuotas (cada cuota es la mitad del precio)
   cuotas: {
     primera: "5 de diciembre",
-    segunda: "10 de diciembre",
+    segunda: "11 de diciembre",
   },
 
   lugar: "Restaurante Club Mendoza de Regatas, Av. Las Palmeras, Mendoza",
