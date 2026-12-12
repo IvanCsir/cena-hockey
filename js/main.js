@@ -19,9 +19,10 @@ const CONFIG = {
 
   // Precio por categoría. "categorias" arma el menú del formulario.
   // sinCuotas: se paga solo en un pago (no se puede elegir 1ª/2ª cuota).
+  // cerrada: ya no se vende (no aparece en el formulario). La venta de la cena cerró el 11 de diciembre.
   precios: [
-    { nombre: "6ta, 7ma, 8va, 9na y 10ma", valor: 35000, categorias: ["6ta", "7ma", "8va", "9na", "10ma"] },
-    { nombre: "5ta y PS", valor: 70000, categorias: ["5ta", "PS"] },
+    { nombre: "6ta, 7ma, 8va, 9na y 10ma", valor: 35000, categorias: ["6ta", "7ma", "8va", "9na", "10ma"], cerrada: true },
+    { nombre: "5ta y PS", valor: 70000, categorias: ["5ta", "PS"], cerrada: true },
     { nombre: "Solo baile", valor: 30000, categorias: ["Baile"], sinCuotas: true },
   ],
 
@@ -83,7 +84,7 @@ setText("[data-cuota2]", CONFIG.cuotas.segunda);
 setText("[data-alias]", CONFIG.pago.alias);
 setText("[data-titular]", CONFIG.pago.titular);
 
-// Precio de la entrada al baile (se paga en efectivo en la taquilla)
+// Precio de la entrada al baile
 const precioBaile = CONFIG.precios.find((p) => p.categorias.includes("Baile"));
 if (precioBaile) setText("[data-precio-baile]", formatoPesos(precioBaile.valor));
 
@@ -589,7 +590,7 @@ const festejarGol = (function () {
   const cantidades = {};
   const filas = {};
 
-  CONFIG.precios.forEach((p) => {
+  CONFIG.precios.filter((p) => !p.cerrada).forEach((p) => {
     const grupo = document.createElement("div");
     grupo.className = "grupo";
     grupo.innerHTML = '<p class="grupo__precio"><span></span><small></small></p>';
@@ -651,7 +652,7 @@ const festejarGol = (function () {
         alCambiarPago();
       }
     });
-    avisoSinCuotas.hidden = !bloquear;
+    if (avisoSinCuotas) avisoSinCuotas.hidden = !bloquear;
   }
   function resetCantidades() {
     Object.keys(cantidades).forEach((c) => { cantidades[c] = 0; pintarFila(c); });
@@ -689,7 +690,7 @@ const festejarGol = (function () {
   const avisoCuota2 = form.querySelector("[data-aviso-cuota2]");
   // Con la 2ª cuota el lugar ya está confirmado: solo se manda el comprobante
   const esSegunda = () => tipoPago() === "2ª cuota";
-  const textoBoton = () => (esSegunda() ? "Enviar comprobante de la 2ª cuota" : "Confirmar mi lugar");
+  const textoBoton = () => (esSegunda() ? "Enviar comprobante de la 2ª cuota" : "Confirmar mi entrada");
   const paso3 = document.querySelector("[data-paso3]");
   const avisoPago = document.querySelector("[data-aviso-pago]");
   const AVISO_PAGO = {
@@ -697,9 +698,9 @@ const festejarGol = (function () {
     segunda: "<strong>¡Pagar no alcanza!</strong> Después de pagar, volvé acá y <strong>enviá el comprobante en el paso 3</strong>. Si no, tu 2ª cuota no queda registrada.",
   };
   function alCambiarPago() {
-    avisoCuota2.hidden = !esSegunda();
+    if (avisoCuota2) avisoCuota2.hidden = !esSegunda();
     if (!submitBtn.disabled) submitLabel.textContent = textoBoton();
-    paso3.textContent = esSegunda() ? "Enviá el comprobante" : "Confirmá tu lugar";
+    paso3.textContent = esSegunda() ? "Enviá el comprobante" : "Confirmá tu entrada";
     avisoPago.innerHTML = esSegunda() ? AVISO_PAGO.segunda : AVISO_PAGO.normal;
     actualizarTotal();
   }
@@ -839,11 +840,12 @@ const festejarGol = (function () {
 
       form.hidden = true;
       ok.hidden = false;
-      ok.querySelector("[data-ok-cuota]").hidden = datos.pago !== "1ª cuota";
+      const okCuota = ok.querySelector("[data-ok-cuota]");
+      if (okCuota) okCuota.hidden = datos.pago !== "1ª cuota";
       const segunda = datos.pago === "2ª cuota";
       ok.querySelector("[data-ok-title]").textContent = segunda ? "¡Listo, recibimos tu 2ª cuota! 🏑" : "¡Ya estás en la lista! 🏑";
       ok.scrollIntoView({ behavior: "smooth", block: "center" });
-      festejarGol(segunda ? "¡Recibimos tu 2ª cuota!" : "¡Ya estás en la lista!");
+      festejarGol(segunda ? "¡Recibimos tu 2ª cuota!" : "¡Tenés tu entrada al baile!");
     } catch (err) {
       console.error(err);
       mostrarError(
@@ -982,7 +984,7 @@ const festejarGol = (function () {
   const btn = document.querySelector("[data-compartir]");
   if (!btn) return;
   const url = "https://is.gd/hgCobI";
-  const texto = "¡Vamos al baile de Fin de Año del Hockey! 🏑 Sábado 12 de diciembre en el Restaurante Regatas. Entrada al baile desde las 23.30 hs, en efectivo en la puerta. Toda la info:";
+  const texto = "¡Vamos al baile de Fin de Año del Hockey! 🏑 Sábado 12 de diciembre en el Restaurante Regatas. Entrada al baile desde las 23.30 hs: se compra en la página. Toda la info:";
   btn.addEventListener("click", async () => {
     if (navigator.share) {
       try { await navigator.share({ title: TITULO, text: texto, url: url }); } catch (e) { /* lo cerró */ }
@@ -1017,7 +1019,7 @@ const festejarGol = (function () {
       txt.textContent = "Te esperamos a las " + CONFIG.hora + " en el Restaurante Regatas.";
     } else {
       titulo.textContent = "¡Ya empezó la fiesta! 🎉";
-      txt.textContent = "Estamos en el Restaurante Regatas. Entrada al baile desde las 23.30 hs, en efectivo en la puerta. ¡Vení!";
+      txt.textContent = "Estamos en el Restaurante Regatas. Entrada al baile desde las 23.30 hs: comprala acá abajo. ¡Vení!";
     }
     box.hidden = false;
     if (!festejado) {
