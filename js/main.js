@@ -83,6 +83,10 @@ setText("[data-cuota2]", CONFIG.cuotas.segunda);
 setText("[data-alias]", CONFIG.pago.alias);
 setText("[data-titular]", CONFIG.pago.titular);
 
+// Precio de la entrada al baile (se paga en efectivo en la taquilla)
+const precioBaile = CONFIG.precios.find((p) => p.categorias.includes("Baile"));
+if (precioBaile) setText("[data-precio-baile]", formatoPesos(precioBaile.valor));
+
 // Copiar alias
 (function copiarAlias() {
   const btn = document.querySelector("[data-copiar]");
@@ -978,7 +982,7 @@ const festejarGol = (function () {
   const btn = document.querySelector("[data-compartir]");
   if (!btn) return;
   const url = "https://is.gd/hgCobI";
-  const texto = "¡Vamos a la Cena de Fin de Año del Hockey! 🏑 Sábado 12 de diciembre, 20 hs, Restaurante Regatas. Sacá tu entrada acá:";
+  const texto = "¡Vamos al baile de Fin de Año del Hockey! 🏑 Sábado 12 de diciembre en el Restaurante Regatas. Entrada al baile desde las 23.30 hs, en efectivo en la puerta. Toda la info:";
   btn.addEventListener("click", async () => {
     if (navigator.share) {
       try { await navigator.share({ title: TITULO, text: texto, url: url }); } catch (e) { /* lo cerró */ }
@@ -1013,7 +1017,7 @@ const festejarGol = (function () {
       txt.textContent = "Te esperamos a las " + CONFIG.hora + " en el Restaurante Regatas.";
     } else {
       titulo.textContent = "¡Ya empezó la fiesta! 🎉";
-      txt.textContent = "Estamos en el Restaurante Regatas. ¡Vení!";
+      txt.textContent = "Estamos en el Restaurante Regatas. Entrada al baile desde las 23.30 hs, en efectivo en la puerta. ¡Vení!";
     }
     box.hidden = false;
     if (!festejado) {

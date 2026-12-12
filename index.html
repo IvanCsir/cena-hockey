@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- ?v=: cambiar el número en cada cambio para que los celulares no usen la versión vieja guardada -->
-  <link rel="stylesheet" href="css/styles.css?v=10">
+  <link rel="stylesheet" href="css/styles.css?v=11">
 </head>
 <body>
 
@@ -198,27 +198,25 @@
     </section>
 
     <!-- ============ ENTRADAS ============ -->
+    <!-- La venta online terminó el 11 de diciembre. El formulario de compra quedó en el historial de git. -->
     <section id="entradas" class="section section--panel reveal">
       <p class="eyebrow">Entradas</p>
-      <h2 class="section__title">Asegurá tu lugar</h2>
-      <p class="lead">Las entradas se venden <strong>hasta el 11 de diciembre</strong> y se abonan <strong>por anticipado</strong> por transferencia o Mercado Pago. No se venden entradas en la puerta.</p>
+      <h2 class="section__title">Venta cerrada</h2>
+      <p class="lead">La venta de entradas para la <strong>cena</strong> ya terminó. Si compraste la tuya, ya estás en la lista: ¡nos vemos en la cena!</p>
 
-      <ul class="prices" data-prices></ul>
-
-      <div class="cuotas">
-        <p class="cuotas__title">Podés pagar en <strong>2 cuotas</strong></p>
-        <ol class="cuotas__list">
-          <li><strong>1ª cuota</strong><span>hasta el <b data-cuota1>5 de diciembre</b></span></li>
-          <li><strong>2ª cuota</strong><span>hasta el <b data-cuota2>11 de diciembre</b></span></li>
-        </ol>
+      <div class="baile" id="baile">
+        <p class="baile__eyebrow">¿Venís después de la cena?</p>
+        <p class="baile__titulo">Entrada al baile</p>
+        <p class="baile__precio" data-precio-baile>$30.000</p>
+        <ul class="baile__datos">
+          <li><strong>Desde las 23.30 hs</strong></li>
+          <li>Se compra <strong>en la taquilla</strong>, en la puerta</li>
+          <li><strong>Solo efectivo</strong> · no hay transferencia ni Mercado Pago</li>
+        </ul>
       </div>
 
-      <p class="includes__title">La entrada incluye</p>
-      <ul class="includes">
-        <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 3.5-3 7h3"/></svg>
-          Cena
-        </li>
+      <p class="includes__title">La entrada al baile incluye</p>
+      <ul class="includes includes--3">
         <li>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1 7a4 4 0 0 1-8 0L7 3ZM12 14v7M8 21h8M7.5 7h9"/></svg>
           Barra libre
@@ -232,123 +230,7 @@
           DJ
         </li>
       </ul>
-      <p class="includes__baile">La entrada <strong>solo baile</strong> es desde las <strong>23.30 hs</strong> e incluye barra libre, pizzetas y DJ (sin cena).</p>
-
-      <!-- Compra en 3 pasos: 1) entradas → 2) pago → 3) datos + comprobante -->
-      <div class="pago">
-        <form class="form" data-form novalidate>
-
-        <!-- PASO 1 -->
-        <p class="pago__step" id="confirmar"><span>1</span> Elegí tus entradas</p>
-
-        <fieldset class="field entradas-sel" data-entradas>
-          <legend>¿Cuántas entradas y de qué categorías?</legend>
-          <p class="entradas-sel__hint">Si vienen de distintas categorías (por ej. papá en PS e hija en 8va), sumá una en cada una.</p>
-          <!-- Las categorías se arman desde CONFIG.precios en js/main.js -->
-        </fieldset>
-
-        <fieldset class="field opciones">
-          <legend>¿Qué vas a pagar?</legend>
-          <label><input type="radio" name="pago" value="Total" checked><span>Total</span></label>
-          <label><input type="radio" name="pago" value="1ª cuota"><span>1ª cuota</span></label>
-          <label><input type="radio" name="pago" value="2ª cuota"><span>2ª cuota</span></label>
-        </fieldset>
-
-        <p class="form__cuota2" data-aviso-sin-cuotas hidden>Las entradas de <strong>baile</strong> se pagan en un solo pago. Si además pagás una cuota de otras entradas, mandá un formulario aparte para cada cosa.</p>
-
-        <p class="form__cuota2" data-aviso-cuota2 hidden>Elegí arriba <strong>las mismas entradas que en la 1ª cuota</strong>. Es solo para calcular el monto: no se suman entradas nuevas.</p>
-
-        <p class="form__total" data-total hidden>Total a transferir: <strong></strong></p>
-
-        <!-- PASO 2 -->
-        <p class="pago__step"><span>2</span> Pagá</p>
-
-        <div class="pago__monto" data-monto-pago>
-          <span data-monto-label>Elegí tus entradas en el paso 1 para ver el monto</span>
-          <strong data-monto-valor></strong>
-        </div>
-
-        <div class="pago__aviso" role="note">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.01" fill="none" stroke-width="2.4"/></svg>
-          <p data-aviso-pago><strong>¡Pagar no alcanza!</strong> Después de pagar, volvé acá y <strong>confirmá tu asistencia en el paso 3</strong> con el comprobante. Si no, no quedás en la lista.</p>
-        </div>
-
-        <div class="pago__box">
-          <p class="pago__label">Alias</p>
-          <p class="pago__alias" data-alias>PENDIENTE</p>
-          <p class="pago__titular">Titular: <span data-titular>PENDIENTE</span></p>
-          <button class="btn btn--primary pago__copy" type="button" data-copiar>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
-            <span>Copiar alias</span>
-          </button>
-        </div>
-        <p class="pago__hint pago__hint--sm">Podés transferir desde cualquier banco o billetera virtual.</p>
-
-        <p class="pago__o"><span>o</span></p>
-        <a class="btn btn--mp" data-link="mercadoPago" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8Zm0 0V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2M6 15h4"/></svg>
-          Pagar con Mercado Pago
-        </a>
-        <p class="pago__hint">En Mercado Pago ingresá ese monto. Al terminar, guardá la captura del pago: la vas a necesitar en el paso 3.</p>
-
-        <!-- PASO 3 -->
-        <p class="pago__step"><span>3</span> <b data-paso3>Confirmá tu lugar</b></p>
-        <p class="pago__hint pago__hint--top">Hacelo cada vez que pagues: con el total o con cada cuota.</p>
-
-          <label class="field">
-            <span>Tu nombre y apellido</span>
-            <input name="nombre" type="text" autocomplete="name" required maxlength="80">
-          </label>
-
-          <label class="field">
-            <span>Tu teléfono</span>
-            <input name="telefono" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" placeholder="Ej: 261 555-1234">
-            <small class="field__nota">Usá el mismo en la 1ª y en la 2ª cuota.</small>
-          </label>
-
-          <label class="field">
-            <span>¿Quiénes van? <em>(opcional)</em></span>
-            <textarea name="asistentes" rows="2" maxlength="400" placeholder="Ej: Juan Pérez (PS), Sofía Pérez (8va)"></textarea>
-            <small class="field__nota">Así los encontramos rápido en la entrada.</small>
-          </label>
-
-          <label class="field">
-            <span>Titular de la cuenta desde la que transferiste</span>
-            <input name="titular" type="text" required maxlength="80" placeholder="Como figura en el banco">
-          </label>
-
-          <div class="field">
-            <span>Comprobante de la transferencia</span>
-            <label class="upload" data-upload>
-              <input name="comprobante" type="file" accept="image/*,application/pdf" required>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-              <strong data-upload-label>Subir captura o PDF</strong>
-              <small>Una foto o captura de pantalla sirve</small>
-            </label>
-          </div>
-
-          <label class="field">
-            <span>Comentarios <em>(opcional)</em></span>
-            <textarea name="comentarios" rows="2" maxlength="300" placeholder="Ej: alguien es celíaco/a, vegetariano/a…"></textarea>
-          </label>
-
-          <!-- Trampa para bots: no completar -->
-          <input class="form__hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-          <p class="form__error" data-form-error role="alert" hidden></p>
-
-          <button class="btn btn--primary form__submit" type="submit">
-            <span data-submit-label>Confirmar mi lugar</span>
-          </button>
-        </form>
-
-        <div class="form__ok" data-form-ok hidden>
-          <p class="form__ok-title" data-ok-title>¡Ya estás en la lista! 🏑</p>
-          <p>Vamos a verificar tu transferencia. ¡Nos vemos el sábado 12 de diciembre!</p>
-          <p class="form__ok-cuota" data-ok-cuota hidden>Acordate: la <strong>2ª cuota</strong> se paga hasta el <strong data-cuota2>11 de diciembre</strong>. Cuando la pagues, volvé a cargar el comprobante acá eligiendo “2ª cuota”.</p>
-          <button class="btn btn--ghost" type="button" data-form-otra>Cargar otra persona</button>
-        </div>
-      </div>
+      <p class="includes__baile">Bebidas alcohólicas solo para mayores de 18 años.</p>
     </section>
 
   </main>
@@ -383,8 +265,8 @@
 
   <!-- Barra fija para celular -->
   <nav class="dock" aria-label="Acciones rápidas">
-    <a href="#entradas">Entradas</a>
-    <a class="dock__main" href="#confirmar">Confirmar</a>
+    <a href="#menu">Menú</a>
+    <a class="dock__main" href="#baile">Entrada baile</a>
     <a data-link="maps" target="_blank" rel="noopener">Cómo llegar</a>
   </nav>
 
@@ -395,7 +277,7 @@
     <circle class="jugada__ball" r="6" style="opacity:0"/>
   </svg>
 
-  <!-- Festejo de gol al confirmar o comprar -->
+  <!-- Festejo de gol (ya no se usa: la venta online terminó) -->
   <div class="gol" hidden>
     <div class="gol__card" role="status" aria-live="assertive">
       <svg class="gol__arco" viewBox="0 0 150 80" aria-hidden="true">
@@ -413,6 +295,6 @@
     </div>
   </div>
 
-  <script src="js/main.js?v=12" defer></script>
+  <script src="js/main.js?v=13" defer></script>
 </body>
 </html>
