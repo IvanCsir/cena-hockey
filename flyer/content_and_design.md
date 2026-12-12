@@ -28,3 +28,8 @@ Cambio clave: "Entradas anticipadas · No se venden en la puerta" era una restri
 
 ## Honestidad
 Todo sale del sitio y del flyer actual: precio, horario, lugar, medios de pago, URL. Nada inventado.
+
+## Variante taquilla (`?uso=taquilla`)
+- **Para qué:** cartel en la puerta la noche del baile. El baile se paga en efectivo en taquilla.
+- **Cambio:** mismo flyer y mismo valor (30.000 bochas); en lugar del link va un recuadro rojo "En taquilla · Solo efectivo".
+- **PNG:** flyer-taquilla-historia.png (1080×1920) y flyer-taquilla-post.png (1080×1350).

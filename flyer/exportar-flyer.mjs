@@ -1,4 +1,4 @@
-// Genera los PNG del flyer para las otras disciplinas con Chrome o Edge sin ventana.
+// Genera los PNG del flyer para las otras disciplinas y el de taquilla con Chrome o Edge sin ventana.
 // Uso:  node flyer/exportar-flyer.mjs   (opcional: CHROME="C:\ruta\a\chrome.exe")
 import fs from "node:fs";
 import os from "node:os";
@@ -19,6 +19,8 @@ const html = pathToFileURL(path.join(import.meta.dirname, "flyer-disciplinas.htm
 const formatos = [
   { nombre: "flyer-disciplinas-historia.png", query: "", alto: 1920 },
   { nombre: "flyer-disciplinas-post.png", query: "?formato=post", alto: 1350 },
+  { nombre: "flyer-taquilla-historia.png", query: "?uso=taquilla", alto: 1920 },
+  { nombre: "flyer-taquilla-post.png", query: "?formato=post&uso=taquilla", alto: 1350 },
 ];
 
 for (const f of formatos) {

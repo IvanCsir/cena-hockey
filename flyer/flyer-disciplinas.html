@@ -10,7 +10,9 @@
   el logo de Comunidad (img/logo-comunidad.png).
   Misma estética que la portada y el video (fondo azul, bola de línea, título rojo).
   Historia: flyer-disciplinas.html (1080x1920) · Post: flyer-disciplinas.html?formato=post (1080x1350)
-  PNG: node flyer/exportar-flyer.mjs  → flyer-disciplinas-historia.png y flyer-disciplinas-post.png
+  Taquilla: ?uso=taquilla (se combina con formato=post). Mismo valor; en lugar del link dice que en
+  taquilla se paga solo en efectivo.
+  PNG: node flyer/exportar-flyer.mjs  → flyer-disciplinas-{historia,post}.png y flyer-taquilla-{historia,post}.png
   Historia: el texto va entre y≈400 y y≈1600 para que no lo tapen la barra del perfil ni la caja
   de respuesta de Instagram; abajo queda libre el lugar para el sticker con el link.
 
@@ -117,6 +119,19 @@
   .post .solo-historia { display: none; }
   .post .solo-post { display: inline; }
 
+  /* ---- Taquilla: sin link; el aviso de pago es la única acción ---- */
+  .solo-taquilla { display: none; }
+  .taquilla .sin-taquilla { display: none; }
+  .taquilla .solo-taquilla { display: block; }
+  .taquilla .pie .pago { display: grid; }
+  .pie .pago { justify-items: center; gap: 14px; padding: 28px 64px; border: 2px solid var(--rojo); }
+  .pie .pago .donde { font-size: 26px; font-weight: 600; letter-spacing: .34em; padding-left: .34em; text-transform: uppercase; color: var(--celeste); }
+  .pie .pago .como { font-size: 64px; font-weight: 800; line-height: 1; letter-spacing: .02em; text-transform: uppercase; }
+  html.taquilla:not(.post) .pie { margin-top: 56px; }
+  html.taquilla:not(.post) .pie .b { order: 0; margin: 32px 0 0; }
+  /* historia sin sticker abajo: el bloque baja un poco para quedar centrado */
+  html.taquilla:not(.post) .flyer { padding-top: 444px; }
+
   /* ---- Post (4:5) ---- */
   .post .flyer { padding-top: 284px; }
   .post .bola { width: 216px; }
@@ -148,11 +163,20 @@
   .post .pie .cta { font-size: 28px; }
   .post .pie .sub { margin-top: 10px; font-size: 18px; }
   .post .pie .b { margin-top: 14px; font-size: 16px; }
+  /* post de taquilla: el recuadro de pago ocupa más que el link, así que todo sube un poco */
+  .post.taquilla .flyer { padding-top: 256px; }
+  .post.taquilla .fecha { margin-top: 40px; }
+  .post.taquilla .pie { margin-top: 28px; }
+  .post .pie .pago { gap: 8px; padding: 14px 48px; }
+  .post .pie .pago .donde { font-size: 19px; }
+  .post .pie .pago .como { font-size: 42px; }
 </style>
 </head>
 <body>
 <script>
-  if (new URLSearchParams(location.search).get("formato") === "post") document.documentElement.classList.add("post");
+  const q = new URLSearchParams(location.search);
+  if (q.get("formato") === "post") document.documentElement.classList.add("post");
+  if (q.get("uso") === "taquilla") document.documentElement.classList.add("taquilla");
 </script>
 
 <div class="flyer">
@@ -191,11 +215,15 @@
 
   <!-- una sola acción: en la historia apunta al sticker de link; en el post va el link escrito -->
   <div class="pie">
-    <p class="cta">
+    <div class="pago solo-taquilla">
+      <p class="donde">En taquilla</p>
+      <p class="como">Solo efectivo</p>
+    </div>
+    <p class="cta sin-taquilla">
       <span class="solo-historia">Más info en el link</span>
       <span class="solo-post">Más info en <em>ivancsir.github.io/cena-hockey</em></span>
     </p>
-    <svg class="flecha solo-historia" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v30M8 22l12 12 12-12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="flecha solo-historia sin-taquilla" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v30M8 22l12 12 12-12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <p class="b">Bebidas alcohólicas solo para mayores de 18 años</p>
   </div>
 </div>
